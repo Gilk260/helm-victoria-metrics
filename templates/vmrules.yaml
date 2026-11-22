@@ -1,0 +1,15 @@
+{{- /*
+One VMRule per file in rules/. Files are loaded verbatim (not templated), so
+alert annotations can use {{ $labels.x }} without Helm escaping.
+*/ -}}
+{{- range $path, $_ := .Files.Glob "rules/*.yaml" }}
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: {{ base $path | trimSuffix ".yaml" }}
+  labels:
+    app.kubernetes.io/part-of: victoria-metrics-extras
+spec:
+  {{- $.Files.Get $path | nindent 2 }}
+{{- end }}

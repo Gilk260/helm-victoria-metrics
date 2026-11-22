@@ -1,0 +1,90 @@
+# Security controls: Kyverno admission, image vulnerabilities, TLS certificates.
+#
+# Kyverno label names changed between releases (policy_validation_mode is gone in
+# recent docs, rule_result casing varies), so these rules only rely on policy_name
+# and a case-insensitive rule_result. Re-check on the live cluster.
+groups:
+  - name: kyverno
+    rules:
+      - alert: KyvernoAdmissionControllerDown
+        expr: absent(up{namespace="kyverno", service=~".+-svc-metrics"} == 1)
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: Kyverno admission controller is down
+          description: >-
+            Policies use failurePolicy Fail: no new Pod can be admitted outside kube-system and kyverno until the admission
+            controller is back. ArgoCD syncs and rollouts are blocked.
+      - alert: KyvernoPolicyViolation
+        expr: >-
+          sum by (policy_name, rule_name)
+          (increase(kyverno_policy_results_total{rule_result=~"(?i)fail", policy_name!="require-requests-limits"}[15m]))
+          > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "Kyverno policy {{ $labels.policy_name }} rejected or flagged a resource"
+          description: >-
+            Rule {{ $labels.rule_name }} failed {{ $value | printf "%.0f" }} times in 15m. In Enforce mode this is a blocked
+            deployment: check the ArgoCD app events and `kubectl get policyreport -A`.
+      - alert: KyvernoMissingResourceLimits
+        expr: >-
+          sum (increase(kyverno_policy_results_total{rule_result=~"(?i)fail", policy_name="require-requests-limits"}[1h]))
+          > 0
+        labels:
+          severity: info
+        annotations:
+          summary: Pods without CPU/memory requests and limits
+          description: >-
+            require-requests-limits is in Audit. Clear these before switching it to Enforce: `kubectl get policyreport -A`.
+  - name: trivy
+    rules:
+      - alert: CriticalImageVulnerabilities
+        expr: >-
+          sum by (namespace, image_repository, image_tag) (trivy_image_vulnerabilities{severity="Critical"}) > 0
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $value | printf \"%.0f\" }} critical CVEs in {{ $labels.image_repository }}:{{ $labels.image_tag }}"
+          description: >-
+            Namespace {{ $labels.namespace }}. Bump the chart or image; details in `kubectl get vulnerabilityreports -n {{
+            $labels.namespace }}`.
+      - alert: TrivyOperatorDown
+        expr: absent(up{namespace="trivy-system"} == 1)
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: trivy-operator is not being scraped
+          description: "No vulnerability data: CriticalImageVulnerabilities cannot fire while this is active."
+  - name: cert-manager
+    rules:
+      - alert: CertificateExpiringSoon
+        expr: (certmanager_certificate_expiration_timestamp_seconds - time()) < 14 * 86400
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "Certificate {{ $labels.namespace }}/{{ $labels.name }} expires in less than 14 days"
+          description: >-
+            cert-manager renews at 30 days by default, so renewal is already failing. Check `kubectl describe certificate
+            -n {{ $labels.namespace }} {{ $labels.name }}`.
+      - alert: CertificateExpiryImminent
+        expr: (certmanager_certificate_expiration_timestamp_seconds - time()) < 3 * 86400
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Certificate {{ $labels.namespace }}/{{ $labels.name }} expires in less than 3 days"
+          description: Ingress TLS for this host will break.
+      - alert: CertificateNotReady
+        expr: certmanager_certificate_ready_status{condition="False"} == 1
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Certificate {{ $labels.namespace }}/{{ $labels.name }} is not ready"
+          description: >-
+            Issuance or renewal is failing. HTTP-01 needs traefik reachable on 80 and the allow-acme-solver NetworkPolicy.
