@@ -1,0 +1,21 @@
+apiVersion: v2
+name: victoria-metrics
+description: victoria-metrics-k8s-stack plus scrapes, alert rules and the Grafana IngressRoute
+type: application
+version: 0.1.0
+
+home: https://github.com/Gilk260/helm-victoria-metrics
+
+maintainers:
+  - name: Gilk
+    email: Gilk260@gmail.com
+
+keywords:
+  - victoriametrics
+  - monitoring
+  - alerting
+
+dependencies:
+  - name: victoria-metrics-k8s-stack
+    version: "0.28.0"
+    repository: https://victoriametrics.github.io/helm-charts

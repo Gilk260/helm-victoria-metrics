@@ -1,0 +1,4 @@
+cluster: ci
+baseDomain: example.com
+grafanaIngress:
+  enabled: true

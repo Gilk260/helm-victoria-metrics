@@ -1,0 +1,14 @@
+# -- Cluster name, used in the Grafana hostname `grafana.<cluster>.<baseDomain>`.
+cluster: ""
+
+# -- Base domain for the Grafana hostname.
+baseDomain: ""
+
+grafanaIngress:
+  # -- Create a Traefik IngressRoute for Grafana (requires cluster and baseDomain).
+  enabled: false
+  # -- Port of the `<release>-grafana` Service created by the stack.
+  servicePort: 80
+
+# -- Values passed to the victoria-metrics-k8s-stack dependency. See the upstream chart.
+victoria-metrics-k8s-stack: {}

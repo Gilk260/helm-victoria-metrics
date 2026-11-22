@@ -1,0 +1,16 @@
+{{- if .Values.grafanaIngress.enabled }}
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: grafana
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`grafana.{{ required "cluster is required" .Values.cluster }}.{{ required "baseDomain is required" .Values.baseDomain }}`)
+      kind: Rule
+      services:
+        - name: {{ .Release.Name }}-grafana
+          port: {{ .Values.grafanaIngress.servicePort }}
+  tls: {}
+{{- end }}
