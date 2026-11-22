@@ -1,0 +1,14 @@
+# Every Kyverno controller exposes metrics on a Service port named metrics-port.
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: kyverno
+spec:
+  namespaceSelector:
+    matchNames: [kyverno]
+  selector:
+    matchExpressions:
+      - key: app.kubernetes.io/part-of
+        operator: Exists
+  endpoints:
+    - port: metrics-port
