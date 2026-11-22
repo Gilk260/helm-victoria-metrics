@@ -1,0 +1,8 @@
+chart-dirs:
+  - .
+chart-repos:
+  - victoriametrics=https://victoriametrics.github.io/helm-charts
+validate-maintainers: false
+check-version-increment: true
+validate-chart-schema: true
+validate-yaml: true
