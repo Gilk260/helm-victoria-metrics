@@ -1,0 +1,49 @@
+{{ template "chart.header" . }}
+
+{{ template "chart.deprecationWarning" . }}
+
+{{ template "chart.badgesSection" . }}
+
+{{ template "chart.description" . }}
+
+{{ template "chart.homepageLine" . }}
+
+## Usage
+
+Consumed from git by tag (no Helm repository). Argo CD source:
+
+```yaml
+repoURL: https://github.com/Gilk260/helm-victoria-metrics
+path: .
+targetRevision: v{{ template "chart.version" . }}
+```
+
+Stack values go under `victoria-metrics-k8s-stack:`.
+
+## What the wrapper adds
+
+| Path | What |
+|---|---|
+| `templates/scrapes/` | VMServiceScrape / VMPodScrape for kyverno, cert-manager, trivy-operator, argocd |
+| `rules/*.yaml` | One VMRule per file, loaded verbatim so `{{ "{{" }} $labels.x {{ "}}" }}` needs no escaping |
+| `templates/ingressroute-grafana.yaml` | Traefik IngressRoute for `grafana.<cluster>.<baseDomain>` |
+
+Severity convention: `critical` = act now, `warning` = look today, `info` = dashboards only.
+Route `severity="info"` to a null receiver in the Alertmanager config.
+
+Validate rules with `vmalert -dryRun '-rule=rules/*.yaml'` (vmutils matching the stack's VictoriaMetrics version).
+
+## Bumping the stack
+
+Change the dependency version in `Chart.yaml`, run `helm dependency update .`, commit `Chart.lock`,
+bump the chart `version`, and tag `v<version>` after merge.
+
+{{ template "chart.maintainersSection" . }}
+
+{{ template "chart.requirementsSection" . }}
+
+{{ template "chart.valuesSection" . }}
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).
