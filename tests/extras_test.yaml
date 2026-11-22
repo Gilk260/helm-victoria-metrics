@@ -1,0 +1,62 @@
+suite: wrapper manifests
+release:
+  name: victoria-metrics-prod
+values:
+  - ../ci/default-values.yaml
+tests:
+  - it: renders one VMRule per file in rules/
+    template: templates/vmrules.yaml
+    asserts:
+      - hasDocuments:
+          count: 3
+      - isKind:
+          of: VMRule
+      - matchRegex:
+          path: metadata.name
+          pattern: ^(deployments|infrastructure|security)$
+
+  - it: keeps alert annotations verbatim (no Helm templating of rules)
+    template: templates/vmrules.yaml
+    documentSelector:
+      path: metadata.name
+      value: infrastructure
+    asserts:
+      - matchRegex:
+          path: spec.groups[0].rules[0].annotations.summary
+          pattern: '\{\{ \$labels\.instance \}\}'
+
+  - it: routes grafana.<cluster>.<baseDomain> to the stack grafana Service
+    template: templates/ingressroute-grafana.yaml
+    asserts:
+      - equal:
+          path: spec.routes[0].match
+          value: Host(`grafana.ci.example.com`)
+      - equal:
+          path: spec.routes[0].services[0].name
+          value: victoria-metrics-prod-grafana
+
+  - it: skips the IngressRoute when disabled
+    template: templates/ingressroute-grafana.yaml
+    set:
+      grafanaIngress.enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: fails without a cluster name
+    template: templates/ingressroute-grafana.yaml
+    set:
+      cluster: ""
+    asserts:
+      - failedTemplate:
+          errorMessage: cluster is required
+
+  - it: scrapes kyverno metrics in the kyverno namespace
+    template: templates/scrapes/kyverno.yaml
+    asserts:
+      - equal:
+          path: spec.namespaceSelector.matchNames
+          value: [kyverno]
+      - equal:
+          path: spec.endpoints[0].port
+          value: metrics-port
