@@ -7,6 +7,8 @@ baseDomain: ""
 grafanaIngress:
   # -- Create a Traefik IngressRoute for Grafana (requires cluster and baseDomain).
   enabled: false
+  # -- IngressClass of the Traefik instance serving the IngressRoute (Traefik v3 ignores routes of another class). Empty omits the field.
+  ingressClassName: traefik-internal
   # -- Port of the `<release>-grafana` Service created by the stack.
   servicePort: 80
 

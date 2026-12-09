@@ -1,6 +1,6 @@
 # victoria-metrics
 
-![Version: 0.1.0](https://img.shields.io/badge/Version-0.1.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
+![Version: 0.2.0](https://img.shields.io/badge/Version-0.2.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 
 victoria-metrics-k8s-stack plus scrapes, alert rules and the Grafana IngressRoute
 
@@ -13,7 +13,7 @@ Consumed from git by tag (no Helm repository). Argo CD source:
 ```yaml
 repoURL: https://github.com/Gilk260/helm-victoria-metrics
 path: .
-targetRevision: v0.1.0
+targetRevision: v0.2.0
 ```
 
 Stack values go under `victoria-metrics-k8s-stack:`.
@@ -55,6 +55,7 @@ bump the chart `version`, and tag `v<version>` after merge.
 | baseDomain | string | `""` | Base domain for the Grafana hostname. |
 | cluster | string | `""` | Cluster name, used in the Grafana hostname `grafana.<cluster>.<baseDomain>`. |
 | grafanaIngress.enabled | bool | `false` | Create a Traefik IngressRoute for Grafana (requires cluster and baseDomain). |
+| grafanaIngress.ingressClassName | string | `"traefik-internal"` | IngressClass of the Traefik instance serving the IngressRoute (Traefik v3 ignores routes of another class). Empty omits the field. |
 | grafanaIngress.servicePort | int | `80` | Port of the `<release>-grafana` Service created by the stack. |
 | victoria-metrics-k8s-stack | object | `{}` | Values passed to the victoria-metrics-k8s-stack dependency. See the upstream chart. |
 

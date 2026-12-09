@@ -35,6 +35,30 @@ tests:
           path: spec.routes[0].services[0].name
           value: victoria-metrics-prod-grafana
 
+  - it: sets the default ingressClassName traefik-internal
+    template: templates/ingressroute-grafana.yaml
+    asserts:
+      - equal:
+          path: spec.ingressClassName
+          value: traefik-internal
+
+  - it: uses a custom ingressClassName
+    template: templates/ingressroute-grafana.yaml
+    set:
+      grafanaIngress.ingressClassName: traefik-external
+    asserts:
+      - equal:
+          path: spec.ingressClassName
+          value: traefik-external
+
+  - it: omits ingressClassName when empty
+    template: templates/ingressroute-grafana.yaml
+    set:
+      grafanaIngress.ingressClassName: ""
+    asserts:
+      - notExists:
+          path: spec.ingressClassName
+
   - it: skips the IngressRoute when disabled
     template: templates/ingressroute-grafana.yaml
     set:

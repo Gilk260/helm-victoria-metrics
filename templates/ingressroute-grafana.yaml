@@ -4,6 +4,9 @@ kind: IngressRoute
 metadata:
   name: grafana
 spec:
+  {{- with .Values.grafanaIngress.ingressClassName }}
+  ingressClassName: {{ . }}
+  {{- end }}
   entryPoints:
     - websecure
   routes:
