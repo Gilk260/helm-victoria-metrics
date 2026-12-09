@@ -18,7 +18,9 @@ jobs:
       - uses: azure/setup-helm@v4
 
       - name: Build dependencies
-        run: helm dependency build .
+        run: |
+          helm repo add vm https://victoriametrics.github.io/helm-charts
+          helm dependency build .
 
       - uses: actions/setup-python@v5
         with:
@@ -39,7 +41,9 @@ jobs:
       - uses: azure/setup-helm@v4
 
       - name: Build dependencies
-        run: helm dependency build .
+        run: |
+          helm repo add vm https://victoriametrics.github.io/helm-charts
+          helm dependency build .
 
       - name: Install kubeconform
         run: |
@@ -81,7 +85,9 @@ jobs:
       - uses: azure/setup-helm@v4
 
       - name: Build dependencies
-        run: helm dependency build .
+        run: |
+          helm repo add vm https://victoriametrics.github.io/helm-charts
+          helm dependency build .
 
       - name: Install kube-linter
         run: |
@@ -108,7 +114,9 @@ jobs:
       - uses: azure/setup-helm@v4
 
       - name: Build dependencies
-        run: helm dependency build .
+        run: |
+          helm repo add vm https://victoriametrics.github.io/helm-charts
+          helm dependency build .
 
       - name: Install helm-unittest
         run: helm plugin install https://github.com/helm-unittest/helm-unittest.git --verify=false
